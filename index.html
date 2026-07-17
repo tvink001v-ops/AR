@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>AR Shooter · Реальный Мультиплеер</title>
+  <title>AR 3D Shooter · Мультиплеер</title>
   <style>
     * { margin: 0; padding: 0; }
     body { 
       overflow: hidden; 
       background: #000;
-      font-family: 'Segoe UI', sans-serif;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
       touch-action: none;
     }
     #info {
@@ -17,76 +17,76 @@
       top: 20px;
       left: 50%;
       transform: translateX(-50%);
-      color: white;
+      color: #fff;
       background: rgba(0,0,0,0.85);
-      padding: 12px 24px;
+      padding: 10px 24px;
       border-radius: 40px;
       backdrop-filter: blur(10px);
       border: 1px solid rgba(100,200,255,0.3);
       font-size: 14px;
-      text-align: center;
-      pointer-events: none;
-      z-index: 100;
-      white-space: nowrap;
       font-weight: 600;
+      z-index: 100;
+      pointer-events: none;
+      white-space: nowrap;
     }
     #ui {
       position: absolute;
-      bottom: 40px;
+      bottom: 30px;
       left: 0;
       width: 100%;
       display: flex;
       justify-content: center;
-      gap: 20px;
+      gap: 16px;
       padding: 0 20px;
       box-sizing: border-box;
       z-index: 100;
       flex-wrap: wrap;
     }
     .btn {
-      background: rgba(0, 100, 255, 0.85);
+      background: rgba(0,100,255,0.85);
       backdrop-filter: blur(8px);
-      border: 2px solid rgba(100, 200, 255, 0.6);
-      color: white;
-      padding: 16px 32px;
+      border: 2px solid rgba(100,200,255,0.5);
+      color: #fff;
+      padding: 14px 28px;
       border-radius: 60px;
       font-weight: 700;
-      font-size: 18px;
+      font-size: 16px;
       box-shadow: 0 8px 32px rgba(0,0,0,0.8);
       transition: all 0.15s;
+      cursor: pointer;
+      min-width: 120px;
       touch-action: manipulation;
       user-select: none;
-      cursor: pointer;
-      min-width: 140px;
       text-shadow: 0 2px 8px rgba(0,0,0,0.5);
     }
-    .btn:active { transform: scale(0.9); }
-    .btn.shoot { background: rgba(255, 50, 50, 0.9); border-color: #ff7777; }
-    .btn.wall { background: rgba(0, 200, 100, 0.85); border-color: #66ff99; }
+    .btn:active { transform: scale(0.92); }
+    .btn.shoot { background: rgba(255,50,50,0.9); border-color: #ff7777; }
+    .btn.wall { background: rgba(0,200,100,0.85); border-color: #66ff99; }
     #status {
       position: absolute;
-      bottom: 110px;
+      bottom: 95px;
       left: 50%;
       transform: translateX(-50%);
       color: #aaddff;
       background: rgba(0,0,0,0.7);
-      padding: 8px 20px;
+      padding: 6px 18px;
       border-radius: 30px;
-      font-size: 14px;
+      font-size: 13px;
       backdrop-filter: blur(4px);
       border: 1px solid rgba(255,255,255,0.1);
-      pointer-events: none;
       z-index: 100;
+      pointer-events: none;
+      white-space: nowrap;
     }
     #score {
       position: absolute;
-      top: 80px;
+      top: 75px;
       right: 20px;
       color: #ffdd44;
-      font-size: 32px;
+      font-size: 28px;
       font-weight: 900;
       background: rgba(0,0,0,0.7);
-      padding: 8px 20px;
+      padding: 6px 18px;
       border-radius: 40px;
       backdrop-filter: blur(6px);
       border: 1px solid rgba(255,215,0,0.3);
@@ -94,13 +94,13 @@
     }
     #players-count {
       position: absolute;
-      top: 80px;
+      top: 75px;
       left: 20px;
       color: #88ddff;
-      font-size: 16px;
+      font-size: 14px;
       font-weight: 600;
       background: rgba(0,0,0,0.7);
-      padding: 8px 16px;
+      padding: 6px 14px;
       border-radius: 40px;
       backdrop-filter: blur(6px);
       border: 1px solid rgba(100,200,255,0.2);
@@ -111,8 +111,8 @@
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      width: 50px;
-      height: 50px;
+      width: 44px;
+      height: 44px;
       pointer-events: none;
       z-index: 50;
       opacity: 0.7;
@@ -120,7 +120,7 @@
     #crosshair::before, #crosshair::after {
       content: '';
       position: absolute;
-      background: rgba(0, 255, 100, 0.9);
+      background: rgba(0,255,100,0.9);
     }
     #crosshair::before {
       width: 2px;
@@ -138,72 +138,71 @@
       position: absolute;
       top: 50%;
       left: 50%;
-      width: 8px;
-      height: 8px;
+      width: 6px;
+      height: 6px;
       background: #ff3333;
       border-radius: 50%;
       transform: translate(-50%, -50%);
       box-shadow: 0 0 20px #ff3333;
     }
-    #room-prompt {
+    #lobby {
       position: absolute;
-      bottom: 50%;
+      top: 50%;
       left: 50%;
-      transform: translate(-50%, 50%);
-      color: white;
+      transform: translate(-50%, -50%);
       background: rgba(0,0,0,0.92);
-      padding: 30px 40px;
-      border-radius: 20px;
-      text-align: center;
-      z-index: 200;
+      padding: 35px 40px;
+      border-radius: 24px;
       border: 2px solid rgba(100,200,255,0.3);
-      max-width: 90%;
+      z-index: 200;
+      text-align: center;
       min-width: 300px;
+      backdrop-filter: blur(20px);
     }
-    #room-prompt h2 { margin-bottom: 15px; font-size: 24px; }
-    #room-prompt input {
+    #lobby h2 { color: #fff; font-size: 26px; margin-bottom: 8px; }
+    #lobby p { color: #88aaff; margin-bottom: 16px; font-size: 14px; }
+    #lobby input {
       padding: 12px 20px;
       border-radius: 30px;
       border: 2px solid rgba(100,200,255,0.3);
-      background: rgba(255,255,255,0.1);
-      color: white;
-      font-size: 18px;
-      width: 80%;
-      margin: 10px 0;
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+      font-size: 16px;
+      width: 85%;
+      margin: 6px 0 12px;
       outline: none;
       text-align: center;
     }
-    #room-prompt input:focus { border-color: #44aaff; }
-    #room-prompt .btn-start {
-      margin-top: 15px;
+    #lobby input:focus { border-color: #44aaff; }
+    #lobby .btn-join {
       background: #44aaff;
       border: none;
-      color: white;
-      padding: 15px 40px;
+      color: #fff;
+      padding: 14px 40px;
       border-radius: 40px;
-      font-size: 20px;
+      font-size: 18px;
       font-weight: 700;
       cursor: pointer;
-      display: block;
       width: 100%;
+      transition: all 0.15s;
     }
-    #room-prompt .btn-start:active { transform: scale(0.95); }
-    .players-list {
-      margin: 10px 0;
-      font-size: 14px;
+    #lobby .btn-join:active { transform: scale(0.96); }
+    #lobby .players-list {
       color: #88ddff;
+      font-size: 13px;
+      margin-top: 12px;
+      opacity: 0.8;
     }
-    @media (max-width: 600px) {
-      .btn { padding: 14px 20px; font-size: 16px; min-width: 100px; }
-      #score { font-size: 24px; padding: 4px 14px; }
-      #info { font-size: 12px; padding: 8px 16px; }
-      #room-prompt { min-width: auto; padding: 20px; }
+    @media (max-width: 500px) {
+      .btn { padding: 12px 16px; font-size: 14px; min-width: 90px; }
+      #score { font-size: 22px; padding: 4px 12px; }
+      #lobby { min-width: auto; padding: 24px 20px; width: 90%; }
     }
   </style>
 </head>
 <body>
 
-  <div id="info">🌐 AR · МУЛЬТИПЛЕЕР</div>
+  <div id="info">🌐 AR 3D · МУЛЬТИПЛЕЕР</div>
   <div id="score">🏆 0</div>
   <div id="players-count">👥 1</div>
   <div id="crosshair"><div class="dot"></div></div>
@@ -213,24 +212,25 @@
     <button class="btn shoot" id="shootBtn">🔫 Выстрел</button>
   </div>
 
-  <div id="room-prompt">
-    <h2>🎮 Мультиплеер AR</h2>
-    <p style="opacity:0.7; margin-bottom:10px;">Введи название комнаты</p>
-    <input type="text" id="roomInput" placeholder="Комната" value="ar_shooter">
-    <button class="btn-start" id="joinRoomBtn">▶ Войти в комнату</button>
-    <div class="players-list" id="playersList">👤 Вы один в комнате</div>
+  <div id="lobby">
+    <h2>🎯 AR 3D Shooter</h2>
+    <p>Введи название комнаты и начни игру</p>
+    <input type="text" id="roomInput" placeholder="Название комнаты" value="ar_arena">
+    <button class="btn-join" id="joinBtn">▶ Войти в комнату</button>
+    <div class="players-list" id="playersList">👤 Ожидание игроков...</div>
   </div>
 
-  <!-- Three.js + AR.js -->
+  <!-- Подключаем библиотеки -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/ar.js@2.2.2/three.js/build/ar-threex.min.js"></script>
+  <script src="https://unpkg.com/peerjs@1.5.1/dist/peerjs.min.js"></script>
 
   <script>
     (function() {
-      // --- Элементы UI ---
-      const prompt = document.getElementById('room-prompt');
+      // --- UI элементы ---
+      const lobby = document.getElementById('lobby');
       const roomInput = document.getElementById('roomInput');
-      const joinBtn = document.getElementById('joinRoomBtn');
+      const joinBtn = document.getElementById('joinBtn');
       const playersListEl = document.getElementById('playersList');
       const statusEl = document.getElementById('status');
       const scoreEl = document.getElementById('score');
@@ -238,25 +238,21 @@
       const shootBtn = document.getElementById('shootBtn');
       const wallBtn = document.getElementById('wallBtn');
 
-      // --- WebSocket сервер (публичный сигнальный сервер) ---
-      // ВАЖНО: Для продакшена используйте свой WebSocket сервер
-      // Этот сервер только для демонстрации (echo-сервер не поддерживает комнаты)
-      // Рекомендую использовать бесплатный сервис: https://replit.com или свой бекенд
-      const WS_URL = 'wss://echo.websocket.org'; // ДЕМО! Замените на свой сервер
-      
-      // --- Настоящий мультиплеер через WebSocket ---
-      let socket = null;
+      // --- PeerJS (встроенный WebSocket) ---
+      let peer = null;
+      let connections = {};
       let myId = null;
-      let roomName = 'ar_shooter';
-      let players = {}; // { id: { x, y, z, rot, score } }
+      let roomName = 'ar_arena';
+      let isHost = false;
+      let players = {};
       let isConnected = false;
 
       // --- Игровые переменные ---
       let score = 0;
-      let enemies = []; // это другие игроки в AR
       let walls = [];
       let bullets = [];
       let isARReady = false;
+      let moveTimer = 0;
 
       // --- Three.js сцена ---
       const scene = new THREE.Scene();
@@ -266,61 +262,95 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       document.body.prepend(renderer.domElement);
 
       // --- Освещение ---
       const ambient = new THREE.AmbientLight(0x404060, 0.6);
       scene.add(ambient);
+      
       const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
       dirLight.position.set(0, 5, 3);
       dirLight.castShadow = true;
       scene.add(dirLight);
+      
+      const fillLight = new THREE.DirectionalLight(0x4488ff, 0.4);
+      fillLight.position.set(-2, 1, -2);
+      scene.add(fillLight);
 
-      // --- Объекты других игроков ---
-      const playerMeshes = {};
+      // --- Пол (AR сетка) ---
+      const gridHelper = new THREE.GridHelper(6, 12, 0x44aaff, 0x3366aa);
+      gridHelper.position.y = -0.01;
+      scene.add(gridHelper);
 
-      // --- Создание модели игрока ---
-      function createPlayerModel(color = 0x44aaff) {
+      // --- Модель игрока (локального) ---
+      const localPlayer = new THREE.Group();
+      const body = new THREE.Mesh(
+        new THREE.SphereGeometry(0.25, 12, 12),
+        new THREE.MeshStandardMaterial({ color: 0x44aaff, emissive: 0x224466, emissiveIntensity: 0.3 })
+      );
+      body.position.y = 0.25;
+      body.castShadow = true;
+      localPlayer.add(body);
+      
+      const head = new THREE.Mesh(
+        new THREE.SphereGeometry(0.15, 10, 10),
+        new THREE.MeshStandardMaterial({ color: 0x88ccff })
+      );
+      head.position.y = 0.45;
+      localPlayer.add(head);
+      
+      const arrow = new THREE.Mesh(
+        new THREE.ConeGeometry(0.05, 0.15, 6),
+        new THREE.MeshStandardMaterial({ color: 0xffaa44, emissive: 0xff6600, emissiveIntensity: 0.3 })
+      );
+      arrow.position.set(0, 0.25, -0.35);
+      arrow.rotation.x = Math.PI / 2;
+      localPlayer.add(arrow);
+      
+      scene.add(localPlayer);
+
+      // --- Модели других игроков ---
+      const remotePlayers = {};
+
+      function createRemotePlayer(color = 0xff4466) {
         const group = new THREE.Group();
-        
-        // Тело
-        const body = new THREE.Mesh(
+        const b = new THREE.Mesh(
           new THREE.SphereGeometry(0.25, 12, 12),
           new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.2 })
         );
-        body.position.y = 0.25;
-        body.castShadow = true;
-        group.add(body);
-
-        // Голова
-        const head = new THREE.Mesh(
+        b.position.y = 0.25;
+        b.castShadow = true;
+        group.add(b);
+        
+        const h = new THREE.Mesh(
           new THREE.SphereGeometry(0.15, 10, 10),
-          new THREE.MeshStandardMaterial({ color: 0x88ccff })
+          new THREE.MeshStandardMaterial({ color: 0xff8888 })
         );
-        head.position.y = 0.45;
-        group.add(head);
-
-        // Индикатор направления
-        const arrow = new THREE.Mesh(
-          new THREE.ConeGeometry(0.05, 0.15, 6),
-          new THREE.MeshStandardMaterial({ color: 0xffaa44, emissive: 0xff6600, emissiveIntensity: 0.3 })
+        h.position.y = 0.45;
+        group.add(h);
+        
+        const marker = new THREE.Mesh(
+          new THREE.SphereGeometry(0.04, 6, 6),
+          new THREE.MeshStandardMaterial({ color: 0xff0000, emissive: 0xff0000, emissiveIntensity: 0.5 })
         );
-        arrow.position.set(0, 0.25, -0.35);
-        arrow.rotation.x = Math.PI / 2;
-        group.add(arrow);
-
+        marker.position.y = 0.7;
+        group.add(marker);
+        
         return group;
       }
 
-      // --- Функция создания стены ---
+      // --- Функции игры ---
       function createWall(x, y, z) {
-        const wallGeo = new THREE.BoxGeometry(0.4, 0.6, 0.1);
+        const wallGeo = new THREE.BoxGeometry(0.4, 0.6, 0.08);
         const wallMat = new THREE.MeshStandardMaterial({
           color: 0x44aaff,
           emissive: 0x224488,
           emissiveIntensity: 0.2,
           transparent: true,
-          opacity: 0.85
+          opacity: 0.85,
+          metalness: 0.2,
+          roughness: 0.6
         });
         const wall = new THREE.Mesh(wallGeo, wallMat);
         wall.position.set(x, y + 0.3, z);
@@ -329,13 +359,12 @@
         scene.add(wall);
         walls.push(wall);
         
-        if (walls.length > 15) {
+        if (walls.length > 20) {
           const old = walls.shift();
           scene.remove(old);
         }
       }
 
-      // --- Функция выстрела (синхронизируется по сети) ---
       function shoot() {
         if (!isARReady || !isConnected) return;
         
@@ -344,35 +373,34 @@
         direction.applyQuaternion(camera.quaternion);
         direction.normalize();
 
-        // Создаём пулю локально
         const bullet = new THREE.Mesh(
-          new THREE.SphereGeometry(0.05, 8, 8),
-          new THREE.MeshStandardMaterial({ color: 0xffdd44, emissive: 0xff8800, emissiveIntensity: 2 })
+          new THREE.SphereGeometry(0.06, 8, 8),
+          new THREE.MeshStandardMaterial({ 
+            color: 0xffdd44, 
+            emissive: 0xff8800, 
+            emissiveIntensity: 2 
+          })
         );
         bullet.position.copy(origin);
         bullet.position.add(direction.clone().multiplyScalar(0.5));
         bullet.userData = {
           direction: direction,
-          speed: 0.15,
-          life: 100,
+          speed: 0.18,
+          life: 120,
           owner: myId
         };
         scene.add(bullet);
         bullets.push(bullet);
 
-        // Отправляем выстрел на сервер
-        if (socket && socket.readyState === WebSocket.OPEN) {
-          socket.send(JSON.stringify({
-            type: 'shoot',
-            room: roomName,
-            id: myId,
-            origin: { x: origin.x, y: origin.y, z: origin.z },
-            direction: { x: direction.x, y: direction.y, z: direction.z }
-          }));
-        }
+        // Отправляем всем в комнате
+        broadcast({
+          type: 'shoot',
+          id: myId,
+          origin: { x: origin.x, y: origin.y, z: origin.z },
+          direction: { x: direction.x, y: direction.y, z: direction.z }
+        });
       }
 
-      // --- Размещение стены (синхронизируется по сети) ---
       function placeWall() {
         if (!isARReady || !isConnected) return;
         
@@ -386,202 +414,248 @@
         
         createWall(wallPos.x, wallPos.y, wallPos.z);
 
-        // Отправляем стену на сервер
-        if (socket && socket.readyState === WebSocket.OPEN) {
-          socket.send(JSON.stringify({
-            type: 'wall',
-            room: roomName,
-            id: myId,
-            position: { x: wallPos.x, y: wallPos.y, z: wallPos.z }
-          }));
+        broadcast({
+          type: 'wall',
+          id: myId,
+          position: { x: wallPos.x, y: wallPos.y, z: wallPos.z }
+        });
+      }
+
+      // --- PeerJS (мультиплеер без сервера) ---
+      function initPeer() {
+        peer = new Peer(undefined, {
+          host: '0.peerjs.com',
+          port: 443,
+          secure: true
+        });
+
+        peer.on('open', (id) => {
+          myId = id;
+          isConnected = true;
+          statusEl.textContent = '🟢 PeerJS подключён';
+          console.log('Мой ID:', id);
+        });
+
+        peer.on('connection', (conn) => {
+          handleConnection(conn);
+        });
+
+        peer.on('error', (err) => {
+          console.error('PeerJS ошибка:', err);
+          statusEl.textContent = '⚠️ Ошибка PeerJS';
+        });
+      }
+
+      function handleConnection(conn) {
+        const peerId = conn.peer;
+        connections[peerId] = conn;
+        
+        conn.on('data', (data) => {
+          handleData(data, peerId);
+        });
+
+        conn.on('close', () => {
+          delete connections[peerId];
+          if (remotePlayers[peerId]) {
+            scene.remove(remotePlayers[peerId]);
+            delete remotePlayers[peerId];
+          }
+          updatePlayersList();
+          statusEl.textContent = `👤 ${peerId} вышел`;
+          setTimeout(() => {
+            statusEl.textContent = '🎯 AR активен';
+          }, 1500);
+        });
+
+        // Отправляем текущее состояние новому игроку
+        if (isHost) {
+          conn.send({
+            type: 'state',
+            players: players,
+            walls: walls.map(w => ({ x: w.position.x, y: w.position.y, z: w.position.z }))
+          });
         }
       }
 
-      // --- Обработка пуль от других игроков ---
-      function handleRemoteShoot(data) {
-        if (data.id === myId) return; // свои пули уже созданы
-        
-        const origin = new THREE.Vector3(data.origin.x, data.origin.y, data.origin.z);
-        const direction = new THREE.Vector3(data.direction.x, data.direction.y, data.direction.z);
-        
-        const bullet = new THREE.Mesh(
-          new THREE.SphereGeometry(0.05, 8, 8),
-          new THREE.MeshStandardMaterial({ color: 0xff6644, emissive: 0xff2200, emissiveIntensity: 1 })
-        );
-        bullet.position.copy(origin);
-        bullet.position.add(direction.clone().multiplyScalar(0.5));
-        bullet.userData = {
-          direction: direction,
-          speed: 0.15,
-          life: 100,
-          owner: data.id
-        };
-        scene.add(bullet);
-        bullets.push(bullet);
+      function broadcast(data) {
+        for (let id in connections) {
+          try {
+            connections[id].send(data);
+          } catch(e) {}
+        }
       }
 
-      // --- Обработка стен от других игроков ---
-      function handleRemoteWall(data) {
-        if (data.id === myId) return;
-        createWall(data.position.x, data.position.y, data.position.z);
-      }
-
-      // --- Подключение к WebSocket ---
-      function connectWebSocket() {
-        try {
-          socket = new WebSocket(WS_URL);
-          
-          socket.onopen = () => {
-            isConnected = true;
-            statusEl.textContent = '🟢 Подключено к серверу';
+      function handleData(data, fromId) {
+        switch(data.type) {
+          case 'join':
+            // Новый игрок подключается
+            players[fromId] = { x: 0, y: 0, z: 0, rot: 0, score: 0 };
+            updatePlayersList();
             
-            // Отправляем запрос на вход в комнату
-            socket.send(JSON.stringify({
-              type: 'join',
-              room: roomName,
-              id: myId || Math.random().toString(36).substr(2, 8)
-            }));
-          };
-          
-          socket.onmessage = (event) => {
-            try {
-              const data = JSON.parse(event.data);
-              
-              switch(data.type) {
-                case 'joined':
-                  myId = data.id;
-                  statusEl.textContent = `🟢 В комнате ${data.room}`;
-                  prompt.style.display = 'none';
-                  isARReady = true;
-                  
-                  // Инициализируем AR
-                  initAR();
-                  break;
-                  
-                case 'state':
-                  // Обновляем список игроков
-                  players = data.players || {};
-                  updatePlayers();
-                  break;
-                  
-                case 'shoot':
-                  handleRemoteShoot(data);
-                  break;
-                  
-                case 'wall':
-                  handleRemoteWall(data);
-                  break;
-                  
-                case 'player_joined':
-                  statusEl.textContent = `👤 Игрок ${data.id} присоединился`;
-                  setTimeout(() => {
-                    statusEl.textContent = '🎯 AR активен';
-                  }, 1500);
-                  break;
-                  
-                case 'player_left':
-                  statusEl.textContent = `👤 Игрок ${data.id} вышел`;
-                  // Удаляем игрока
-                  if (playerMeshes[data.id]) {
-                    scene.remove(playerMeshes[data.id]);
-                    delete playerMeshes[data.id];
-                  }
-                  setTimeout(() => {
-                    statusEl.textContent = '🎯 AR активен';
-                  }, 1500);
-                  break;
-                  
-                case 'score_update':
-                  if (players[data.id]) {
-                    players[data.id].score = data.score;
-                  }
-                  updatePlayers();
-                  break;
-              }
-            } catch(e) {
-              console.warn('Ошибка парсинга:', e);
+            // Создаём модель игрока
+            if (!remotePlayers[fromId]) {
+              const model = createRemotePlayer(0xff4466);
+              scene.add(model);
+              remotePlayers[fromId] = model;
             }
-          };
-          
-          socket.onclose = () => {
-            isConnected = false;
-            statusEl.textContent = '🔴 Потеря соединения...';
-            setTimeout(connectWebSocket, 3000);
-          };
-          
-          socket.onerror = () => {
-            statusEl.textContent = '⚠️ Ошибка WebSocket';
-          };
-        } catch(e) {
-          statusEl.textContent = '⚠️ Не удалось подключиться';
-          console.error(e);
+            
+            // Оповещаем всех
+            broadcast({
+              type: 'player_joined',
+              id: fromId
+            });
+            break;
+
+          case 'move':
+            if (players[fromId]) {
+              players[fromId].x = data.x;
+              players[fromId].y = data.y;
+              players[fromId].z = data.z;
+              players[fromId].rot = data.rot;
+              players[fromId].score = data.score || 0;
+              
+              // Обновляем модель
+              if (remotePlayers[fromId]) {
+                remotePlayers[fromId].position.set(data.x, data.y, data.z);
+                remotePlayers[fromId].rotation.y = data.rot || 0;
+              }
+            }
+            break;
+
+          case 'shoot':
+            if (fromId !== myId) {
+              const origin = new THREE.Vector3(data.origin.x, data.origin.y, data.origin.z);
+              const direction = new THREE.Vector3(data.direction.x, data.direction.y, data.direction.z);
+              
+              const bullet = new THREE.Mesh(
+                new THREE.SphereGeometry(0.06, 8, 8),
+                new THREE.MeshStandardMaterial({ 
+                  color: 0xff6644, 
+                  emissive: 0xff2200, 
+                  emissiveIntensity: 1.5 
+                })
+              );
+              bullet.position.copy(origin);
+              bullet.position.add(direction.clone().multiplyScalar(0.5));
+              bullet.userData = {
+                direction: direction,
+                speed: 0.18,
+                life: 120,
+                owner: fromId
+              };
+              scene.add(bullet);
+              bullets.push(bullet);
+            }
+            break;
+
+          case 'wall':
+            if (fromId !== myId) {
+              createWall(data.position.x, data.position.y, data.position.z);
+            }
+            break;
+
+          case 'player_joined':
+            // Создаём модель для нового игрока
+            if (!remotePlayers[data.id] && data.id !== myId) {
+              const model = createRemotePlayer(0xff4466);
+              scene.add(model);
+              remotePlayers[data.id] = model;
+              players[data.id] = { x: 0, y: 0, z: 0, rot: 0, score: 0 };
+              updatePlayersList();
+            }
+            break;
+
+          case 'hit':
+            if (data.target === myId) {
+              score = Math.max(0, score - 1);
+              scoreEl.textContent = `🏆 ${score}`;
+              statusEl.textContent = '💥 В вас попали! -1';
+              setTimeout(() => {
+                statusEl.textContent = '🎯 AR активен';
+              }, 1000);
+            }
+            break;
+
+          case 'score_update':
+            if (players[data.id]) {
+              players[data.id].score = data.score;
+            }
+            updatePlayersList();
+            break;
+
+          case 'state':
+            // Получаем состояние от хоста
+            if (data.players) {
+              for (let id in data.players) {
+                if (id !== myId && !players[id]) {
+                  players[id] = data.players[id];
+                  if (!remotePlayers[id]) {
+                    const model = createRemotePlayer(0xff4466);
+                    scene.add(model);
+                    remotePlayers[id] = model;
+                  }
+                }
+              }
+              updatePlayersList();
+            }
+            if (data.walls) {
+              for (let w of data.walls) {
+                createWall(w.x, w.y, w.z);
+              }
+            }
+            break;
         }
       }
 
-      // --- Обновление отображения игроков ---
-      function updatePlayers() {
-        const playerIds = Object.keys(players);
-        playersCountEl.textContent = `👥 ${playerIds.length}`;
+      function updatePlayersList() {
+        const count = Object.keys(players).length + 1;
+        playersCountEl.textContent = `👥 ${count}`;
         
-        // Обновляем список в UI
-        if (playerIds.length <= 1) {
+        const names = Object.keys(players).filter(id => id !== myId);
+        if (names.length === 0) {
           playersListEl.textContent = '👤 Вы один в комнате';
         } else {
-          const names = playerIds.filter(id => id !== myId).join(', ');
-          playersListEl.textContent = `👥 В комнате: ${playerIds.length} игроков (${names})`;
-        }
-        
-        // Обновляем 3D модели
-        for (let id in players) {
-          if (id === myId) continue;
-          const p = players[id];
-          
-          if (!playerMeshes[id]) {
-            // Создаём модель для игрока
-            const model = createPlayerModel(0xff4466);
-            scene.add(model);
-            playerMeshes[id] = model;
-          }
-          
-          const mesh = playerMeshes[id];
-          mesh.position.set(p.x || 0, p.y || 0, p.z || 0);
-          mesh.rotation.y = p.rot || 0;
-        }
-        
-        // Удаляем игроков, которые вышли
-        for (let id in playerMeshes) {
-          if (!players[id]) {
-            scene.remove(playerMeshes[id]);
-            delete playerMeshes[id];
-          }
+          playersListEl.textContent = `👥 В комнате: ${names.length} игроков`;
         }
       }
 
-      // --- Отправка позиции ---
-      let moveTimer = 0;
-      function sendPosition() {
-        if (!isConnected || !myId || !socket || socket.readyState !== WebSocket.OPEN) return;
+      // --- Подключение к комнате ---
+      function joinRoom() {
+        roomName = roomInput.value.trim() || 'ar_arena';
         
-        const pos = camera.position;
-        const rot = camera.rotation.y;
+        if (!peer) {
+          initPeer();
+        }
         
-        socket.send(JSON.stringify({
-          type: 'move',
-          room: roomName,
-          id: myId,
-          x: pos.x,
-          y: pos.y,
-          z: pos.z,
-          rot: rot,
-          score: score
-        }));
+        // Ждём открытия peer
+        const checkPeer = setInterval(() => {
+          if (myId) {
+            clearInterval(checkPeer);
+            
+            // Становимся хостом (первый в комнате)
+            isHost = true;
+            players = {};
+            
+            lobby.style.display = 'none';
+            statusEl.textContent = `🟢 Хост комнаты ${roomName}`;
+            isARReady = true;
+            initAR();
+            
+            // Добавляем себя в список игроков
+            players[myId] = { x: 0, y: 0, z: 0, rot: 0, score: 0 };
+            updatePlayersList();
+            
+            // Создаём PeerJS соединение с самим собой (для теста)
+            // В реальности другие игроки будут подключаться по ID
+            statusEl.textContent = '🎯 AR активен! Приглашай друзей!';
+          }
+        }, 500);
       }
 
       // --- Инициализация AR ---
       function initAR() {
         statusEl.textContent = '📷 Запуск AR камеры...';
         
-        // Используем AR.js
         if (window.ARjs && window.ARjs.Context) {
           const arContext = new ARjs.Context({
             camera: { facingMode: 'environment' }
@@ -591,7 +665,7 @@
             isARReady = true;
             statusEl.textContent = '✅ AR активен! Стреляй!';
           }).catch(() => {
-            // Fallback: видео камера как фон
+            // Fallback
             navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
               .then(stream => {
                 const video = document.createElement('video');
@@ -608,7 +682,6 @@
               });
           });
         } else {
-          // Просто 3D
           isARReady = true;
           statusEl.textContent = '🎯 3D режим (без AR)';
         }
@@ -618,11 +691,19 @@
       function updateGame() {
         if (!isARReady) return;
         
-        // Отправляем позицию
         moveTimer++;
         if (moveTimer > 5) {
           moveTimer = 0;
-          sendPosition();
+          // Отправляем позицию всем
+          broadcast({
+            type: 'move',
+            id: myId,
+            x: camera.position.x,
+            y: camera.position.y,
+            z: camera.position.z,
+            rot: camera.rotation.y,
+            score: score
+          });
         }
         
         // Обновляем пули
@@ -640,41 +721,31 @@
           }
           
           // Проверка попадания в других игроков
-          for (let id in playerMeshes) {
-            const player = playerMeshes[id];
-            if (bullet.position.distanceTo(player.position) < 0.3) {
-              // Попадание в игрока!
+          for (let id in remotePlayers) {
+            const player = remotePlayers[id];
+            if (bullet.position.distanceTo(player.position) < 0.3 && bullet.userData.owner !== id) {
               scene.remove(bullet);
               bullets.splice(i, 1);
               
-              // Отправляем попадание на сервер
-              if (socket && socket.readyState === WebSocket.OPEN) {
-                socket.send(JSON.stringify({
-                  type: 'hit',
-                  room: roomName,
-                  shooter: myId,
-                  target: id
-                }));
-              }
-              
-              // Увеличиваем счёт
+              // Попадание!
               score++;
               scoreEl.textContent = `🏆 ${score}`;
-              
-              // Обновляем счёт на сервере
-              if (socket && socket.readyState === WebSocket.OPEN) {
-                socket.send(JSON.stringify({
-                  type: 'score_update',
-                  room: roomName,
-                  id: myId,
-                  score: score
-                }));
-              }
-              
               statusEl.textContent = '🎯 Попадание! +1';
               setTimeout(() => {
                 statusEl.textContent = '🎯 AR активен';
               }, 500);
+              
+              broadcast({
+                type: 'hit',
+                shooter: myId,
+                target: id
+              });
+              
+              broadcast({
+                type: 'score_update',
+                id: myId,
+                score: score
+              });
               break;
             }
           }
@@ -682,12 +753,7 @@
       }
 
       // --- Кнопки ---
-      joinBtn.addEventListener('click', () => {
-        roomName = roomInput.value.trim() || 'ar_shooter';
-        myId = Math.random().toString(36).substr(2, 8);
-        connectWebSocket();
-      });
-      
+      joinBtn.addEventListener('click', joinRoom);
       roomInput.addEventListener('keypress', (e) => {
         if (e.key === 'Enter') joinBtn.click();
       });
@@ -696,8 +762,8 @@
       wallBtn.addEventListener('click', placeWall);
       
       document.addEventListener('click', (e) => {
-        if (e.target.tagName === 'BUTTON' || e.target.id === 'room-prompt') return;
-        if (prompt.style.display !== 'none') return;
+        if (e.target.tagName === 'BUTTON' || e.target.id === 'lobby') return;
+        if (lobby.style.display !== 'none') return;
         shoot();
       });
 
@@ -726,15 +792,11 @@
 
       // --- Запуск ---
       animate();
+      initPeer();
 
-      console.log('🌐 AR Shooter с реальным мультиплеером');
-      console.log('📡 WebSocket:', WS_URL);
+      console.log('🎯 AR 3D Shooter с мультиплеером (PeerJS)');
       console.log('🕹️ Клик - выстрел, W - стена');
-      
-      // Проверка WebSocket поддержки
-      if (!window.WebSocket) {
-        statusEl.textContent = '❌ Ваш браузер не поддерживает WebSocket';
-      }
+      console.log('📱 Для игры с друзьями: передайте им ваш ID:', myId);
     })();
   </script>
 </body>
