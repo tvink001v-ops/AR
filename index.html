@@ -192,6 +192,16 @@
       font-size: 13px;
       margin-top: 12px;
       opacity: 0.8;
+      word-break: break-all;
+    }
+    #lobby .my-id {
+      color: #ffdd44;
+      font-size: 14px;
+      background: rgba(255,215,0,0.1);
+      padding: 8px;
+      border-radius: 12px;
+      margin: 8px 0;
+      border: 1px solid rgba(255,215,0,0.2);
     }
     @media (max-width: 500px) {
       .btn { padding: 12px 16px; font-size: 14px; min-width: 90px; }
@@ -214,9 +224,10 @@
 
   <div id="lobby">
     <h2>🎯 AR 3D Shooter</h2>
-    <p>Введи название комнаты и начни игру</p>
-    <input type="text" id="roomInput" placeholder="Название комнаты" value="ar_arena">
-    <button class="btn-join" id="joinBtn">▶ Войти в комнату</button>
+    <p>Создай комнату или подключись по ID</p>
+    <div class="my-id" id="myIdDisplay">🆔 Ваш ID: загрузка...</div>
+    <input type="text" id="roomInput" placeholder="Введите ID комнаты" value="">
+    <button class="btn-join" id="joinBtn">▶ Создать / Подключиться</button>
     <div class="players-list" id="playersList">👤 Ожидание игроков...</div>
   </div>
 
@@ -232,17 +243,18 @@
       const roomInput = document.getElementById('roomInput');
       const joinBtn = document.getElementById('joinBtn');
       const playersListEl = document.getElementById('playersList');
+      const myIdDisplay = document.getElementById('myIdDisplay');
       const statusEl = document.getElementById('status');
       const scoreEl = document.getElementById('score');
       const playersCountEl = document.getElementById('players-count');
       const shootBtn = document.getElementById('shootBtn');
       const wallBtn = document.getElementById('wallBtn');
 
-      // --- PeerJS (встроенный WebSocket) ---
+      // --- PeerJS (через другой сервер) ---
       let peer = null;
       let connections = {};
       let myId = null;
-      let roomName = 'ar_arena';
+      let roomName = '';
       let isHost = false;
       let players = {};
       let isConnected = false;
@@ -392,7 +404,6 @@
         scene.add(bullet);
         bullets.push(bullet);
 
-        // Отправляем всем в комнате
         broadcast({
           type: 'shoot',
           id: myId,
@@ -421,19 +432,32 @@
         });
       }
 
-      // --- PeerJS (мультиплеер без сервера) ---
+      // --- PeerJS ---
       function initPeer() {
-        peer = new Peer(undefined, {
-          host: '0.peerjs.com',
-          port: 443,
-          secure: true
-        });
+        // Используем другой сервер или fallback
+        try {
+          peer = new Peer(undefined, {
+            host: 'peerjs-server.herokuapp.com',
+            port: 443,
+            secure: true,
+            path: '/'
+          });
+        } catch(e) {
+          // Fallback: создаём Peer без сигнального сервера (только локально)
+          peer = new Peer();
+        }
 
         peer.on('open', (id) => {
           myId = id;
           isConnected = true;
+          myIdDisplay.textContent = `🆔 Ваш ID: ${id}`;
           statusEl.textContent = '🟢 PeerJS подключён';
           console.log('Мой ID:', id);
+          
+          // Если есть ID в поле ввода - подключаемся
+          if (roomInput.value.trim()) {
+            connectToPeer(roomInput.value.trim());
+          }
         });
 
         peer.on('connection', (conn) => {
@@ -442,13 +466,39 @@
 
         peer.on('error', (err) => {
           console.error('PeerJS ошибка:', err);
-          statusEl.textContent = '⚠️ Ошибка PeerJS';
+          statusEl.textContent = '⚠️ Ошибка подключения, пробуем заново...';
+          // Пробуем переподключиться через 2 секунды
+          setTimeout(() => {
+            if (!isConnected) {
+              initPeer();
+            }
+          }, 2000);
+        });
+      }
+
+      function connectToPeer(targetId) {
+        if (!peer) return;
+        if (connections[targetId]) return;
+        
+        const conn = peer.connect(targetId, {
+          reliable: true
+        });
+        
+        conn.on('open', () => {
+          handleConnection(conn);
+        });
+        
+        conn.on('error', (err) => {
+          console.error('Ошибка подключения к', targetId, err);
+          statusEl.textContent = `⚠️ Не удалось подключиться к ${targetId}`;
         });
       }
 
       function handleConnection(conn) {
         const peerId = conn.peer;
         connections[peerId] = conn;
+        isConnected = true;
+        statusEl.textContent = `🟢 Подключено к ${peerId}`;
         
         conn.on('data', (data) => {
           handleData(data, peerId);
@@ -467,14 +517,18 @@
           }, 1500);
         });
 
-        // Отправляем текущее состояние новому игроку
+        // Если мы хост - отправляем состояние
         if (isHost) {
           conn.send({
             type: 'state',
-            players: players,
-            walls: walls.map(w => ({ x: w.position.x, y: w.position.y, z: w.position.z }))
+            players: players
           });
         }
+        
+        updatePlayersList();
+        lobby.style.display = 'none';
+        isARReady = true;
+        initAR();
       }
 
       function broadcast(data) {
@@ -488,18 +542,15 @@
       function handleData(data, fromId) {
         switch(data.type) {
           case 'join':
-            // Новый игрок подключается
             players[fromId] = { x: 0, y: 0, z: 0, rot: 0, score: 0 };
             updatePlayersList();
             
-            // Создаём модель игрока
             if (!remotePlayers[fromId]) {
               const model = createRemotePlayer(0xff4466);
               scene.add(model);
               remotePlayers[fromId] = model;
             }
             
-            // Оповещаем всех
             broadcast({
               type: 'player_joined',
               id: fromId
@@ -514,7 +565,6 @@
               players[fromId].rot = data.rot;
               players[fromId].score = data.score || 0;
               
-              // Обновляем модель
               if (remotePlayers[fromId]) {
                 remotePlayers[fromId].position.set(data.x, data.y, data.z);
                 remotePlayers[fromId].rotation.y = data.rot || 0;
@@ -555,7 +605,6 @@
             break;
 
           case 'player_joined':
-            // Создаём модель для нового игрока
             if (!remotePlayers[data.id] && data.id !== myId) {
               const model = createRemotePlayer(0xff4466);
               scene.add(model);
@@ -584,7 +633,6 @@
             break;
 
           case 'state':
-            // Получаем состояние от хоста
             if (data.players) {
               for (let id in data.players) {
                 if (id !== myId && !players[id]) {
@@ -597,11 +645,6 @@
                 }
               }
               updatePlayersList();
-            }
-            if (data.walls) {
-              for (let w of data.walls) {
-                createWall(w.x, w.y, w.z);
-              }
             }
             break;
         }
@@ -621,35 +664,28 @@
 
       // --- Подключение к комнате ---
       function joinRoom() {
-        roomName = roomInput.value.trim() || 'ar_arena';
+        const targetId = roomInput.value.trim();
         
         if (!peer) {
           initPeer();
         }
         
-        // Ждём открытия peer
-        const checkPeer = setInterval(() => {
-          if (myId) {
-            clearInterval(checkPeer);
-            
-            // Становимся хостом (первый в комнате)
-            isHost = true;
-            players = {};
-            
-            lobby.style.display = 'none';
-            statusEl.textContent = `🟢 Хост комнаты ${roomName}`;
-            isARReady = true;
-            initAR();
-            
-            // Добавляем себя в список игроков
-            players[myId] = { x: 0, y: 0, z: 0, rot: 0, score: 0 };
-            updatePlayersList();
-            
-            // Создаём PeerJS соединение с самим собой (для теста)
-            // В реальности другие игроки будут подключаться по ID
-            statusEl.textContent = '🎯 AR активен! Приглашай друзей!';
-          }
-        }, 500);
+        if (targetId) {
+          // Подключаемся к существующей комнате
+          isHost = false;
+          connectToPeer(targetId);
+        } else {
+          // Создаём новую комнату (хост)
+          isHost = true;
+          players = {};
+          players[myId] = { x: 0, y: 0, z: 0, rot: 0, score: 0 };
+          updatePlayersList();
+          
+          lobby.style.display = 'none';
+          statusEl.textContent = '🎯 Вы хост! Приглашайте друзей';
+          isARReady = true;
+          initAR();
+        }
       }
 
       // --- Инициализация AR ---
@@ -665,7 +701,6 @@
             isARReady = true;
             statusEl.textContent = '✅ AR активен! Стреляй!';
           }).catch(() => {
-            // Fallback
             navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
               .then(stream => {
                 const video = document.createElement('video');
@@ -694,7 +729,6 @@
         moveTimer++;
         if (moveTimer > 5) {
           moveTimer = 0;
-          // Отправляем позицию всем
           broadcast({
             type: 'move',
             id: myId,
@@ -706,7 +740,6 @@
           });
         }
         
-        // Обновляем пули
         for (let i = bullets.length - 1; i >= 0; i--) {
           const bullet = bullets[i];
           bullet.position.add(
@@ -720,14 +753,12 @@
             continue;
           }
           
-          // Проверка попадания в других игроков
           for (let id in remotePlayers) {
             const player = remotePlayers[id];
             if (bullet.position.distanceTo(player.position) < 0.3 && bullet.userData.owner !== id) {
               scene.remove(bullet);
               bullets.splice(i, 1);
               
-              // Попадание!
               score++;
               scoreEl.textContent = `🏆 ${score}`;
               statusEl.textContent = '🎯 Попадание! +1';
@@ -796,7 +827,7 @@
 
       console.log('🎯 AR 3D Shooter с мультиплеером (PeerJS)');
       console.log('🕹️ Клик - выстрел, W - стена');
-      console.log('📱 Для игры с друзьями: передайте им ваш ID:', myId);
+      console.log('📱 Ваш ID появится в интерфейсе');
     })();
   </script>
 </body>
